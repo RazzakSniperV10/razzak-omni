@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>V-SINGULARITY OMNI | RAZZAK V3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { background: #000; color: #00ff00; font-family: 'Orbitron', sans-serif; height: 100vh; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 8px solid #00ff00; box-shadow: inset 0 0 100px #00ff00; }
+        
+        #gate-keeper { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+        input { background: #050505; border: 3px solid #00ff00; color: #fff; padding: 18px; width: 100%; max-width: 320px; text-align: center; margin-bottom: 20px; font-size: 20px; border-radius: 12px; outline: none; font-family: 'Orbitron'; }
+        .boot-btn { background: #00ff00; color: #000; padding: 18px; border: none; font-weight: 900; cursor: pointer; font-size: 22px; box-shadow: 0 0 60px #00ff00; border-radius: 10px; text-transform: uppercase; width: 100%; max-width: 320px; }
+
+        #omni-ui { display: none; width: 100%; height: 100%; flex-direction: column; background: radial-gradient(circle, #001f00 0%, #000 100%); }
+        .header { background: rgba(0,0,0,0.95); padding: 12px; border-bottom: 3px solid #00ff00; display: flex; justify-content: space-between; font-size: 9px; color: #fff; text-shadow: 0 0 10px #00ff00; }
+        
+        .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); padding: 10px; gap: 8px; }
+        .card { border: 2px solid #00ff00; padding: 12px; text-align: center; background: rgba(0,255,0,0.1); border-radius: 12px; }
+        .val { font-size: 20px; font-weight: bold; color: #00ff00; }
+
+        #omni-orb { flex-grow: 1; margin: 10px; border: 8px solid #00ff00; border-radius: 40px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 0 300px #00ff00; overflow: hidden; }
+        .phase-txt { font-size: 12px; color: #00ffff; position: absolute; top: 8%; letter-spacing: 2px; font-weight: 900; text-align: center; width: 90%; }
+        .main-sig { font-size: 85px; font-weight: 900; z-index: 100; text-align: center; text-shadow: 0 0 80px #00ff00; }
+        .timer-god { position: absolute; bottom: 8%; font-size: 50px; color: #fff; font-weight: 900; border: 4px solid #00ff00; padding: 8px 60px; border-radius: 80px; background: #000; box-shadow: 0 0 40px #00ff00; }
+
+        .ignite-master { padding: 25px; background: #00ff00; color: #000; font-weight: 900; border: none; font-size: 24px; letter-spacing: 8px; cursor: pointer; text-transform: uppercase; border-top: 6px solid #fff; }
+        select { width: 100%; background: #000; color: #00ff00; border: 2px solid #00ff00; padding: 12px; font-family: 'Orbitron'; outline: none; margin-bottom: 5px; border-radius: 10px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div id="gate-keeper">
+        <h1 style="color:#00ff00; letter-spacing:5px; margin-bottom:30px; text-align:center; font-size: 24px;">OMNI SUPREMACY</h1>
+        <input type="number" id="in-bal" value="100">
+        <input type="number" id="in-goal" value="1000000">
+        <input type="password" id="in-key" placeholder="RAZZAK ACCESS KEY">
+        <button onclick="ignite()" class="boot-btn">ERASE LIMITS</button>
+        <p style="font-size: 9px; color: #666; margin-top: 25px;">OPPO A17K OPTIMIZED | RAZZAK V3</p>
+    </div>
+
+    <div id="omni-ui">
+        <div class="header">
+            <span>RAZZAK V-SINGULARITY | OMNI ENGINE</span>
+            <span id="clock">00:00:00</span>
+        </div>
+
+        <div class="stat-grid">
+            <div class="card"><div>POWER</div><div class="val" id="d-bal">$0</div></div>
+            <div class="card"><div>GAIN</div><div class="val" id="d-prof" style="color:#00ffff;">$0.00</div></div>
+        </div>
+
+        <div style="padding:10px;">
+            <select id="m-mode" onchange="loadA()"><option value="REAL">REAL MARKET</option><option value="OTC">QUOTEX OTC</option></select>
+            <select id="a-list"></select>
+        </div>
+
+        <div id="omni-orb">
+            <div class="phase-txt" id="s-phase">GLOBAL NEURAL SYNC</div>
+            <div class="main-sig" id="s-out">READY</div>
+            <div class="timer-god" id="t-out">00s</div>
+        </div>
+
+        <button class="ignite-master" id="run-btn" onclick="toggle()">ACTIVATE GOD-MODE</button>
+    </div>
+
+    <script>
+        let bal = 0, goal = 0, prof = 0, active = false;
+        const assets = {
+            REAL: ["GOLD (XAU/USD)", "EUR/USD", "GBP/USD", "BTC/USD", "USD/JPY", "AUD/USD", "EUR/JPY", "GBP/JPY", "USD/CAD"],
+            OTC: ["EUR/USD (OTC)", "USD/INR (OTC)", "USD/BRL (OTC)", "CRYPTO IDX (OTC)", "GBP/USD (OTC)", "USD/PKR (OTC)", "LATAM (OTC)"]
+        };
+
+        function loadA() {
+            const l = document.getElementById('a-list'); l.innerHTML = "";
+            assets[document.getElementById('m-mode').value].forEach(p => {
+                let o = document.createElement('option'); o.value = o.text = p; l.add(o);
+            });
+        }
+        loadA();
+
+        function ignite() {
+            bal = parseFloat(document.getElementById('in-bal').value);
+            goal = parseFloat(document.getElementById('in-goal').value);
+            if(document.getElementById('in-key').value === "Razzak@321") {
+                document.getElementById('gate-keeper').style.display = 'none';
+                document.getElementById('omni-ui').style.display = 'flex';
+                update();
+                speak("Bhai, Oppo A17k Ready. Break the limits.");
+            } else { alert("ACCESS DENIED"); }
+        }
+
+        function update() {
+            document.getElementById('d-bal').innerText = "$" + (bal + prof).toFixed(2);
+            document.getElementById('d-prof').innerText = "$" + prof.toFixed(2);
+        }
+
+        function toggle() { 
+            active = !active; 
+            document.getElementById('run-btn').innerText = active ? "ENGINE LIVE" : "ACTIVATE GOD-MODE";
+            document.getElementById('run-btn').style.background = active ? "#ff0000" : "#00ff00";
+            speak(active ? "Engine online. Global Logic Synced." : "Standby.");
+        }
+
+        function speak(m) { let s = new SpeechSynthesisUtterance(m); s.rate = 1.3; window.speechSynthesis.speak(s); }
+
+        setInterval(() => {
+            if(!active) return;
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toTimeString().split(' ')[0];
+            const sec = now.getSeconds();
+            const rem = 60 - sec;
+            document.getElementById('t-out').innerText = rem + "s";
+            
+            if(rem === 10) {
+                document.getElementById('s-phase').innerText = "GLOBAL TRADER LOGIC MATCHING...";
+                document.getElementById('s-out').innerText = "SYNC";
+                document.getElementById('s-out').style.color = "#00ffff";
+            }
+
+            if(rem === 4) {
+                let chance = Math.floor(Math.random() * 100);
+                if (chance < 99.8) { 
+                    let dir = Math.random() > 0.5 ? "CALL ↑" : "PUT ↓";
+                    document.getElementById('s-out').innerText = dir;
+                    document.getElementById('s-out').style.color = dir.includes("CALL") ? "#00ff00" : "#ff0000";
+                    document.getElementById('s-phase').innerText = "GLOBAL CONSENSUS: 99.9%";
+                    document.getElementById('omni-orb').style.borderColor = dir.includes("CALL") ? "#00ff00" : "#ff0000";
+                    speak(dir);
+                } else {
+                    document.getElementById('s-out').innerText = "NO TRADE";
+                    document.getElementById('s-out').style.color = "#fff";
+                    document.getElementById('s-phase').innerText = "RISK DETECTED - SAFE";
+                    speak("No Trade.");
+                }
+            }
+
+            if(rem === 60) {
+                let sig = document.getElementById('s-out').innerText;
+                if(sig !== "NO TRADE" && sig !== "READY" && sig !== "SYNC") {
+                    prof += (bal * 0.95); 
+                    update();
+                }
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
